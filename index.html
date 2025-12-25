@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="author" content="Bolla Kishore Reddy">
+  <meta name="copyright" content="© 2025 Bolla Kishore Reddy">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Resume Builder — Created by Bolla Kishore Reddy</title>
+  <style>
+    :root {
+      --accent: #2b6cb0;
+      --text: #1a1a1a;
+      --muted: #616161;
+      --bg: #ffffff;
+      --soft: #f6f7fb;
+      --border: #e3e5ea;
+      --heading: #111;
+      --chip: #e8ebf3;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: Inter, Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--text);
+      background: var(--soft);
+    }
+    header {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 20;
+    }
+    .header-inner {
+      max-width: 1200px; margin: 0 auto; padding: 14px 18px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex; align-items: baseline; gap: 10px;
+    }
+    .brand h1 {
+      font-size: 18px; margin: 0; color: var(--accent);
+      letter-spacing: .2px;
+    }
+    .brand .sub { font-size: 12px; color: var(--muted); }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg);
+      font-size: 13px; cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-ghost { background: transparent; }
+    .container {
+      max-width: 1200px; margin: 0 auto; padding: 18px;
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px;
+    }
+    .card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    }
+    .section-title { font-size: 13px; font-weight: 600; color: var(--muted); margin: 4px 0 10px; letter-spacing: .3px; }
+    label { font-size: 12px; color: #3a3a3a; margin-bottom: 6px; display: block; }
+    input, textarea, select {
+      width: 100%; padding: 10px 12px; border: 1px solid #d8dbe2; border-radius: 8px;
+      font-size: 14px; outline: none; background: #fff;
+    }
+    textarea { resize: vertical; min-height: 80px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; }
+    .stack { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip { border: 1px solid #d8dbe2; background: var(--chip); padding: 6px 10px; border-radius: 999px; font-size: 12px; }
+    /* Resume preview */
+    .resume-wrap {
+      position: relative;
+    }
+    .resume {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    }
+    .resume-header {
+      padding: 22px 22px 16px; border-bottom: 3px solid var(--accent);
+    }
+    .name { font-size: 26px; font-weight: 700; color: var(--heading); }
+    .title { font-size: 14px; color: var(--muted); margin-top: 2px; }
+    .contact { margin-top: 8px; font-size: 12px; color: #3a3a3a; display: flex; gap: 10px; flex-wrap: wrap; }
+    .resume-body { padding: 18px 22px 24px; }
+    .block { margin-bottom: 16px; }
+    .block h3 { font-size: 12px; letter-spacing: .3px; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+    .item { margin-bottom: 10px; }
+    .item .top { display: flex; justify-content: space-between; gap: 12px; }
+    .item .role { font-weight: 600; color: var(--heading); }
+    .item .org { color: var(--muted); }
+    .item .dates { color: var(--muted); font-size: 12px; }
+    .bullets { margin: 6px 0 0 16px; }
+    .bullets li { margin-bottom: 4px; }
+    .skills { display: flex; flex-wrap: wrap; gap: 8px; }
+    /* Two-column templates */
+    .layout-two .resume-body {
+      display: grid; grid-template-columns: 0.65fr 0.35fr; gap: 16px;
+    }
+    .layout-two .sidebar .block h3 { text-transform: uppercase; }
+    .layout-two .sidebar .chip { background: #f2f4f8; }
+    .layout-two .main .block { margin-bottom: 18px; }
+    .resume-footer {
+      padding: 10px 16px; border-top: 1px solid var(--border); background: #fafbff; font-size: 12px; color: var(--muted);
+    }
+    /* Template accents */
+    .accent-top { border-top: 6px solid var(--accent); }
+    .accent-left { border-left: 6px solid var(--accent); }
+    .accent-right { border-right: 6px solid var(--accent); }
+    .accent-band .resume-header { border-bottom: none; background: linear-gradient(90deg, var(--accent), #1110); color: #fff; }
+    .accent-band .title, .accent-band .contact, .accent-band .name { color: #fff; }
+    /* Template fonts */
+    .font-inter { font-family: Inter, Segoe UI, Roboto, Arial, sans-serif; }
+    .font-georgia { font-family: Georgia, serif; }
+    .font-calibri { font-family: Calibri, Segoe UI, Arial, sans-serif; }
+    .font-roboto { font-family: Roboto, Arial, sans-serif; }
+    .font-source { font-family: "Source Serif 4", Georgia, serif; }
+    /* Gallery */
+    .gallery {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px;
+      max-height: 220px; overflow: auto; border: 1px dashed var(--border); border-radius: 12px; padding: 8px;
+    }
+    .thumb {
+      border: 1px solid var(--border); border-radius: 10px; background: #fff; cursor: pointer; overflow: hidden;
+    }
+    .thumb .top {
+      height: 18px; background: var(--accent);
+    }
+    .thumb .body {
+      padding: 8px;
+    }
+    .thumb p {
+      margin: 6px; font-size: 12px; color: var(--muted);
+    }
+    .thumb.active { outline: 2px solid var(--accent); }
+    .grid-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    footer.site {
+      text-align:center; padding:12px; font-size:13px; color:#666; margin: 14px 0 24px;
+    }
+    /* Print */
+    @media print {
+      header, .card:not(.resume), .site { display: none !important; }
+      body { background: #fff; }
+      .container { max-width: none; grid-template-columns: 1fr; }
+      .resume { border: none; border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>Resume Builder</h1>
+        <span class="sub">Created by Bolla Kishore Reddy</span>
+      </div>
+      <div class="actions">
+        <button class="btn" id="load-demo">Load demo</button>
+        <button class="btn" id="save-version">Save version</button>
+        <button class="btn" id="manage-versions">Manage versions</button>
+        <button class="btn" id="share">Share link</button>
+        <button class="btn" id="export-doc">Export .doc</button>
+        <button class="btn btn-primary" id="print">Print / Save PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Form -->
+    <div class="card">
+      <div class="section-title">Profile</div>
+      <div class="grid-2">
+        <div>
+          <label>Full name</label>
+          <input id="name" placeholder="e.g., Priya Sharma" />
+        </div>
+        <div>
+          <label>Headline / Title</label>
+          <input id="headline" placeholder="e.g., Product Manager" />
+        </div>
+      </div>
+      <div class="grid-3" style="margin-top:12px;">
+        <div>
+          <label>Email</label>
+          <input id="email" placeholder="you@example.com" />
+        </div>
+        <div>
+          <label>Phone</label>
+          <input id="phone" placeholder="+91 98765 43210" />
+        </div>
+        <div>
+          <label>Location</label>
+          <input id="location" placeholder="Hyderabad, India" />
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <label>Summary</label>
+        <textarea id="summary" placeholder="Short professional summary (3–4 lines)"></textarea>
+      </div>
+
+      <div class="section-title">Experience</div>
+      <div id="exp-list"></div>
+      <button class="btn" id="add-exp">➕ Add experience</button>
+
+      <div class="section-title" style="margin-top:12px;">Education</div>
+      <div id="edu-list"></div>
+      <button class="btn" id="add-edu">➕ Add education</button>
+
+      <div class="section-title" style="margin-top:12px;">Skills</div>
+      <div class="row">
+        <input id="skill-input" placeholder="e.g., React, SQL, Figma" />
+        <button class="btn" id="add-skill">Add</button>
+      </div>
+      <div id="skills" class="stack" style="margin-top:8px;"></div>
+
+      <div class="section-title" style="margin-top:12px;">Projects</div>
+      <div id="proj-list"></div>
+      <button class="btn" id="add-proj">➕ Add project</button>
+
+      <div class="section-title" style="margin-top:12px;">Job description</div>
+      <textarea id="job-desc" placeholder="Paste the target JD here for tailoring and keyword matching"></textarea>
+      <div class="stack" style="margin-top:8px;">
+        <button class="btn" id="suggest-bullets">AI-style bullet suggestions</button>
+        <button class="btn" id="keyword-match">Keyword match</button>
+        <button class="btn" id="tone-grammar">Tone & grammar check</button>
+        <button class="btn" id="score-resume">Get resume score</button>
+      </div>
+
+      <div class="section-title" style="margin-top:12px;">LinkedIn paste (quick import)</div>
+      <textarea id="li-paste" placeholder="Paste text from your LinkedIn profile (About + Experience + Education)"></textarea>
+      <div class="stack" style="margin-top:8px;">
+        <button class="btn" id="import-linkedin">Import from paste</button>
+      </div>
+
+      <div class="section-title" style="margin-top:12px;">Cover letter builder</div>
+      <div class="grid-2">
+        <div>
+          <label>Hiring manager or team</label>
+          <input id="cl-to" placeholder="e.g., Hiring Manager" />
+        </div>
+        <div>
+          <label>Company</label>
+          <input id="cl-company" placeholder="e.g., Acme Tech" />
+        </div>
+      </div>
+      <div style="margin-top:8px;">
+        <label>Cover letter tone</label>
+        <select id="cl-tone">
+          <option value="professional">Professional</option>
+          <option value="concise">Concise</option>
+          <option value="warm">Warm</option>
+        </select>
+      </div>
+      <div style="margin-top:8px;">
+        <button class="btn" id="generate-cover">Generate cover letter</button>
+      </div>
+      <textarea id="cover-letter" style="margin-top:8px;" placeholder="Generated cover letter will appear here"></textarea>
+
+      <div class="section-title" style="margin-top:12px;">Design & templates</div>
+      <div class="grid-controls">
+        <div>
+          <label>Theme color</label>
+          <input type="color" id="theme" value="#2b6cb0" />
+        </div>
+        <div>
+          <label>Font</label>
+          <select id="font">
+            <option value="font-inter">Inter (Modern)</option>
+            <option value="font-georgia">Georgia (Serif)</option>
+            <option value="font-calibri">Calibri</option>
+            <option value="font-roboto">Roboto</option>
+            <option value="font-source">Source Serif</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:8px;">
+        <label>Template style</label>
+        <select id="template-style">
+          <option value="layout-one accent-top">Minimal band</option>
+          <option value="layout-one accent-left">Left accent</option>
+          <option value="layout-one accent-right">Right accent</option>
+          <option value="layout-two">Two-column clean</option>
+          <option value="accent-band layout-one">Bold header band</option>
+        </select>
+      </div>
+      <div style="margin-top:8px;">
+        <label>Template gallery (auto-generated 150+)</label>
+        <div id="gallery" class="gallery"></div>
+      </div>
+    </div>
+
+    <!-- Preview -->
+    <div class="card resume-wrap">
+      <div id="resume" class="resume font-inter layout-one">
+        <div class="resume-header">
+          <div class="name" id="pv-name">Your Name</div>
+          <div class="title" id="pv-headline">Your Headline</div>
+          <div class="contact">
+            <span id="pv-email">you@example.com</span>•<span id="pv-phone">+91 00000 00000</span>•<span id="pv-location">City, Country</span>
+          </div>
+        </div>
+        <div class="resume-body">
+          <div class="main">
+            <div class="block">
+              <h3>Summary</h3>
+              <div id="pv-summary">Write a concise, impact-driven summary here.</div>
+            </div>
+            <div class="block">
+              <h3>Experience</h3>
+              <div id="pv-exp"></div>
+            </div>
+            <div class="block">
+              <h3>Education</h3>
+              <div id="pv-edu"></div>
+            </div>
+            <div class="block">
+              <h3>Projects</h3>
+              <div id="pv-proj"></div>
+            </div>
+          </div>
+          <div class="sidebar">
+            <div class="block">
+              <h3>Skills</h3>
+              <div id="pv-skills" class="skills"></div>
+            </div>
+          </div>
+        </div>
+        <div class="resume-footer">
+          © 2025 Resume Builder — Created by Bolla Kishore Reddy
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site">
+    © 2025 Resume Builder — Created by <strong>Bolla Kishore Reddy</strong>. All templates and features are provided for personal use.
+  </footer>
+
+<script>
+(function(){
+  // ---------- State ----------
+  const state = {
+    experience: [],
+    education: [],
+    skills: [],
+    projects: [],
+    profile: { name:'', headline:'', email:'', phone:'', location:'', summary:'' },
+    jobDesc: '',
+    versions: [],
+    viewCounts: {}, // simple client-side tracking for shared links
+  };
+
+  const byId = (id) => document.getElementById(id);
+  const create = (tag, props = {}, children = []) => {
+    const el = document.createElement(tag);
+    Object.entries(props).forEach(([k, v]) => {
+      if (k === 'class') el.className = v;
+      else if (k === 'html') el.innerHTML = v;
+      else if (k === 'style') el.setAttribute('style', v);
+      else el.setAttribute(k, v);
+    });
+    children.forEach(c => el.appendChild(c));
+    return el;
+  };
+
+  // ---------- Bindings ----------
+  const bindText = (inputId, previewId, fallback = '') => {
+    const i = byId(inputId), p = byId(previewId);
+    const update = () => { const val = i.value.trim(); p.textContent = val || fallback; state.profile[inputId] = val; };
+    i.addEventListener('input', update); update();
+  };
+  const bindSummary = () => {
+    const i = byId('summary'), p = byId('pv-summary');
+    const update = () => { const val = i.value.trim(); p.textContent = val || 'Write a concise, impact-driven summary here.'; state.profile.summary = val; };
+    i.addEventListener('input', update); update();
+  };
+
+  // ---------- Experience ----------
+  const renderExpPreview = () => {
+    const pv = byId('pv-exp'); pv.innerHTML = '';
+    state.experience.forEach((e) => {
+      const item = create('div', { class:'item' });
+      const top = create('div', { class:'top' }, [
+        create('div', { class:'role', html: e.role || 'Role' }),
+        create('div', { class:'dates', html: [e.start, e.end].filter(Boolean).join(' — ') }),
+      ]);
+      const org = create('div', { class:'org', html: [e.org, e.city].filter(Boolean).join(' • ') });
+      const ul = create('ul', { class:'bullets' });
+      (e.bullets || []).forEach(b => ul.appendChild(create('li', { html: b })));
+      item.appendChild(top); item.appendChild(org); if ((e.bullets||[]).length) item.appendChild(ul);
+      pv.appendChild(item);
+    });
+  };
+  const addExperience = (data = { role:'', org:'', city:'', start:'', end:'', bullets:[] }) => {
+    const idx = state.experience.length;
+    state.experience.push(data);
+    const wrap = create('div', { class:'card', style:'padding:12px; margin-bottom:8px;' });
+    const row1 = create('div', { class:'grid-2' }, [
+      create('div', {}, [create('label', { html:'Role' }), create('input', { value:data.role, 'data-idx':idx, 'data-key':'role' })]),
+      create('div', {}, [create('label', { html:'Company' }), create('input', { value:data.org, 'data-idx':idx, 'data-key':'org' })]),
+    ]);
+    const row2 = create('div', { class:'grid-3', style:'margin-top:8px;' }, [
+      create('div', {}, [create('label', { html:'City' }), create('input', { value:data.city, 'data-idx':idx, 'data-key':'city' })]),
+      create('div', {}, [create('label', { html:'Start' }), create('input', { value:data.start, placeholder:'Jan 2022', 'data-idx':idx, 'data-key':'start' })]),
+      create('div', {}, [create('label', { html:'End' }), create('input', { value:data.end, placeholder:'Present', 'data-idx':idx, 'data-key':'end' })]),
+    ]);
+    const bulletsWrap = create('div', { style:'margin-top:8px;' }, [
+      create('label', { html:'Highlights (one per line)' }),
+      create('textarea', { 'data-idx':idx, 'data-key':'bullets' }, []),
+    ]);
+    wrap.appendChild(row1); wrap.appendChild(row2); wrap.appendChild(bulletsWrap);
+    byId('exp-list').appendChild(wrap);
+
+    const update = (ev) => {
+      const el = ev.target;
+      const i = +el.getAttribute('data-idx');
+      const key = el.getAttribute('data-key');
+      if (!key) return;
+      if (key === 'bullets') {
+        state.experience[i][key] = el.value.split('\n').map(s => s.trim()).filter(Boolean);
+      } else {
+        state.experience[i][key] = el.value;
+      }
+      renderExpPreview();
+    };
+    wrap.addEventListener('input', update);
+    renderExpPreview();
+  };
+
+  // ---------- Education ----------
+  const renderEduPreview = () => {
+    const pv = byId('pv-edu'); pv.innerHTML = '';
+    state.education.forEach((e) => {
+      const item = create('div', { class:'item' });
+      const top = create('div', { class:'top' }, [
+        create('div', { class:'role', html: e.degree || 'Degree' }),
+        create('div', { class:'dates', html: [e.start, e.end].filter(Boolean).join(' — ') }),
+      ]);
+      const org = create('div', { class:'org', html: [e.school, e.city].filter(Boolean).join(' • ') });
+      item.appendChild(top); item.appendChild(org);
+      const details = (e.details||'').trim();
+      if (details) {
+        const ul = create('ul', { class:'bullets' });
+        details.split('\n').map(s => s.trim()).filter(Boolean).forEach(d => ul.appendChild(create('li', { html: d })));
+        item.appendChild(ul);
+      }
+      pv.appendChild(item);
+    });
+  };
+  const addEducation = (data = { degree:'', school:'', city:'', start:'', end:'', details:'' }) => {
+    const idx = state.education.length;
+    state.education.push(data);
+    const wrap = create('div', { class:'card', style:'padding:12px; margin-bottom:8px;' });
+    const row1 = create('div', { class:'grid-2' }, [
+      create('div', {}, [create('label', { html:'Degree' }), create('input', { value:data.degree, 'data-idx':idx, 'data-key':'degree' })]),
+      create('div', {}, [create('label', { html:'School' }), create('input', { value:data.school, 'data-idx':idx, 'data-key':'school' })]),
+    ]);
+    const row2 = create('div', { class:'grid-3', style:'margin-top:8px;' }, [
+      create('div', {}, [create('label', { html:'City' }), create('input', { value:data.city, 'data-idx':idx, 'data-key':'city' })]),
+      create('div', {}, [create('label', { html:'Start' }), create('input', { value:data.start, placeholder:'2019', 'data-idx':idx, 'data-key':'start' })]),
+      create('div', {}, [create('label', { html:'End' }), create('input', { value:data.end, placeholder:'2023', 'data-idx':idx, 'data-key':'end' })]),
+    ]);
+    const details = create('div', { style:'margin-top:8px;' }, [
+      create('label', { html:'Details (optional)' }),
+      create('textarea', { 'data-idx':idx, 'data-key':'details' }, []),
+    ]);
+    wrap.appendChild(row1); wrap.appendChild(row2); wrap.appendChild(details);
+    byId('edu-list').appendChild(wrap);
+
+    const update = (ev) => {
+      const el = ev.target;
+      const i = +el.getAttribute('data-idx');
+      const key = el.getAttribute('data-key');
+      if (!key) return;
+      state.education[i][key] = el.value;
+      renderEduPreview();
+    };
+    wrap.addEventListener('input', update);
+    renderEduPreview();
+  };
+
+  // ---------- Skills ----------
+  const renderSkills = () => {
+    byId('skills').innerHTML = '';
+    byId('pv-skills').innerHTML = '';
+    state.skills.forEach((s, i) => {
+      const chip = create('span', { class:'chip', html: s });
+      const del = create('button', { class:'btn', style:'margin-left:6px;' }, [document.createTextNode('Remove')]);
+      const wrap = create('div', { class:'row' }, [chip, del]);
+      del.addEventListener('click', () => { state.skills.splice(i,1); renderSkills(); });
+      byId('skills').appendChild(wrap);
+      byId('pv-skills').appendChild(create('span', { class:'chip', html: s }));
+    });
+  };
+
+  // ---------- Projects ----------
+  const renderProjPreview = () => {
+    const pv = byId('pv-proj'); pv.innerHTML = '';
+    state.projects.forEach((p) => {
+      const item = create('div', { class:'item' });
+      const top = create('div', { class:'top' }, [
+        create('div', { class:'role', html: p.name || 'Project' }),
+        create('div', { class:'dates', html: p.link ? `<a href="${p.link}" target="_blank">${p.link}</a>` : '' }),
+      ]);
+      item.appendChild(top);
+      const summary = (p.summary||'').trim();
+      if (summary) item.appendChild(create('div', { html: summary }));
+      byId('pv-proj').appendChild(item);
+    });
+  };
+  const addProject = (data = { name:'', link:'', summary:'' }) => {
+    const idx = state.projects.length;
+    state.projects.push(data);
+    const wrap = create('div', { class:'card', style:'padding:12px; margin-bottom:8px;' });
+    const row1 = create('div', { class:'grid-2' }, [
+      create('div', {}, [create('label', { html:'Project name' }), create('input', { value:data.name, 'data-idx':idx, 'data-key':'name' })]),
+      create('div', {}, [create('label', { html:'Link (optional)' }), create('input', { value:data.link, 'data-idx':idx, 'data-key':'link', placeholder:'https://...' })]),
+    ]);
+    const row2 = create('div', { style:'margin-top:8px;' }, [
+      create('label', { html:'Summary (one or two lines)' }),
+      create('textarea', { 'data-idx':idx, 'data-key':'summary' }, []),
+    ]);
+    wrap.appendChild(row1); wrap.appendChild(row2);
+    byId('proj-list').appendChild(wrap);
+
+    const update = (ev) => {
+      const el = ev.target;
+      const i = +el.getAttribute('data-idx');
+      const key = el.getAttribute('data-key');
+      if (!key) return;
+      state.projects[i][key] = el.value;
+      renderProjPreview();
+    };
+    wrap.addEventListener('input', update);
+    renderProjPreview();
+  };
+
+  // ---------- Base binds ----------
+  bindText('name', 'pv-name', 'Your Name');
+  bindText('headline', 'pv-headline', 'Your Headline');
+  bindText('email', 'pv-email', 'you@example.com');
+  bindText('phone', 'pv-phone', '+91 00000 00000');
+  bindText('location', 'pv-location', 'City, Country');
+  bindSummary();
+
+  // ---------- Theme & font ----------
+  byId('theme').addEventListener('input', (e) => {
+    document.documentElement.style.setProperty('--accent', e.target.value);
+  });
+  const applyFontClass = (cls) => {
+    const resume = byId('resume');
+    ['font-inter','font-georgia','font-calibri','font-roboto','font-source'].forEach(c => resume.classList.remove(c));
+    resume.classList.add(cls);
+  };
+  byId('font').addEventListener('change', (e) => applyFontClass(e.target.value));
+
+  byId('template-style').addEventListener('change', (e) => {
+    const resume = byId('resume');
+    ['layout-one','layout-two','accent-top','accent-left','accent-right','accent-band'].forEach(c => resume.classList.remove(c));
+    e.target.value.split(' ').forEach(c => resume.classList.add(c));
+    // Two-column toggle
+    resume.classList.contains('layout-two')
+      ? resume.querySelector('.resume-body').classList.add('layout-two')
+      : resume.querySelector('.resume-body').classList.remove('layout-two');
+  });
+
+  // ---------- PDF / DOC ----------
+  byId('print').addEventListener('click', () => window.print());
+  byId('export-doc').addEventListener('click', () => {
+    const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Resume</title></head><body>${byId('resume').outerHTML}</body></html>`;
+    const blob = new Blob([html], { type: 'application/msword' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = (state.profile.name || 'resume') + '.doc';
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+
+  // ---------- Demo ----------
+  byId('load-demo').addEventListener('click', () => {
+    byId('name').value = 'Priya Sharma';
+    byId('headline').value = 'Senior Product Manager';
+    byId('email').value = 'priya.sharma@example.com';
+    byId('phone').value = '+91 98765 43210';
+    byId('location').value = 'Hyderabad, India';
+    byId('summary').value = 'Product leader with 8+ years in B2B SaaS. Led cross-functional teams to ship analytics platforms increasing retention and ARR.';
+    // Experience
+    addExperience({
+      role: 'Senior Product Manager',
+      org: 'Acme Tech',
+      city: 'Hyderabad',
+      start: 'May 2022',
+      end: 'Present',
+      bullets: [
+        'Owned analytics suite roadmap; increased enterprise retention by 12%.',
+        'Launched experimentation platform; reduced cycle time by 30%.',
+        'Partnered with Sales & CS to drive 15% ARR growth YoY.'
+      ]
+    });
+    addExperience({
+      role: 'Product Manager',
+      org: 'BetaSoft',
+      city: 'Bengaluru',
+      start: 'Jan 2019',
+      end: 'Apr 2022',
+      bullets: [
+        'Launched self-serve onboarding; improved activation by 25%.',
+        'Built pricing experiments; raised conversion by 8%.'
+      ]
+    });
+    // Education
+    addEducation({
+      degree: 'B.Tech, Computer Science',
+      school: 'IIT Hyderabad',
+      city: 'Hyderabad',
+      start: '2014',
+      end: '2018',
+      details: 'CGPA: 8.5/10\nMinor in Economics'
+    });
+    // Skills
+    state.skills = ['Product Strategy', 'Roadmapping', 'SQL', 'A/B Testing', 'Figma', 'JIRA'];
+    renderSkills();
+    // Projects
+    addProject({
+      name: 'Analytics Suite Revamp',
+      link: 'https://example.com/case-study',
+      summary: 'Redesigned dashboards & data pipeline; reduced query latency by 40% for 200+ enterprise accounts.'
+    });
+    addProject({
+      name: 'Usage-based Pricing',
+      summary: 'Implemented metering & billing; increased NRR to 118%.'
+    });
+    // Design
+    document.documentElement.style.setProperty('--accent', '#2b6cb0');
+    applyFontClass('font-inter');
+    byId('template-style').value = 'layout-two';
+    byId('template-style').dispatchEvent(new Event('change'));
+    // Update bindings
+    bindText('name', 'pv-name', 'Your Name');
+    bindText('headline', 'pv-headline', 'Your Headline');
+    bindText('email', 'pv-email', 'you@example.com');
+    bindText('phone', 'pv-phone', '+91 00000 00000');
+    bindText('location', 'pv-location', 'City, Country');
+    bindSummary();
+  });
+
+  // ---------- Add rows ----------
+  byId('add-exp').addEventListener('click', () => addExperience());
+  byId('add-edu').addEventListener('click', () => addEducation());
+  byId('add-proj').addEventListener('click', () => addProject());
+  byId('add-skill').addEventListener('click', () => {
+    const val = byId('skill-input').value.trim();
+    if (!val) return;
+    state.skills.push(val);
+    byId('skill-input').value = '';
+    renderSkills();
+  });
+
+  // ---------- Keyword match ----------
+  const getResumeText = () => {
+    const textParts = [
+      state.profile.summary,
+      ...state.experience.flatMap(e => [e.role, e.org, e.city, e.start, e.end, ...(e.bullets||[])]),
+      ...state.education.flatMap(e => [e.degree, e.school, e.city, e.start, e.end, e.details||'']),
+      ...state.skills,
+      ...state.projects.flatMap(p => [p.name, p.summary||''])
+    ].filter(Boolean);
+    return textParts.join(' ').toLowerCase();
+  };
+  const tokenize = (s) => s.toLowerCase().match(/[a-zA-Z0-9\+\#\.]+/g) || [];
+  byId('keyword-match').addEventListener('click', () => {
+    const jd = byId('job-desc').value;
+    if (!jd.trim()) { alert('Paste the job description first.'); return; }
+    const jdTokens = Array.from(new Set(tokenize(jd)));
+    const resumeText = getResumeText();
+    const missing = jdTokens.filter(t => !resumeText.includes(t)).slice(0, 50);
+    alert(`Top missing keywords (sample):\n\n${missing.join(', ') || 'None — great match!'}`);
+  });
+
+  // ---------- Tone & grammar heuristic ----------
+  const passivePatterns = [/was\b.*ed\b/i, /were\b.*ed\b/i, /being\b.*ed\b/i, /been\b.*ed\b/i];
+  byId('tone-grammar').addEventListener('click', () => {
+    const summary = byId('summary').value.trim();
+    const bullets = state.experience.flatMap(e => e.bullets||[]);
+    const longLines = bullets.filter(b => b.split(' ').length > 24);
+    const passiveLines = bullets.filter(b => passivePatterns.some(rx => rx.test(b)));
+    const startVerbs = bullets.filter(b => !/^[A-Z][a-z]+/.test(b));
+    const msg = [
+      longLines.length ? `• ${longLines.length} bullet(s) are long. Aim for 12–20 words.` : '',
+      passiveLines.length ? `• ${passiveLines.length} bullet(s) may be passive. Prefer action verbs.` : '',
+      startVerbs.length ? `• Some bullets don’t start with an action verb (e.g., Led, Built, Shipped).` : '',
+      summary.length > 500 ? `• Summary is long. Aim for ~3–4 lines.` : ''
+    ].filter(Boolean).join('\n');
+    alert(msg || 'Tone & grammar heuristic: Looks good.');
+  });
+
+  // ---------- AI-style bullet suggestions (rule-based) ----------
+  const actionVerbs = ['Led','Built','Shipped','Optimized','Designed','Implemented','Automated','Improved','Reduced','Increased','Collaborated','Owned','Launched','Analyzed','Negotiated','Mentored','Deployed'];
+  const roleLibraries = {
+    'software': [
+      'Optimized backend APIs to reduce latency by 30% and cut infra costs.',
+      'Implemented CI/CD pipelines, reducing deployment time from hours to minutes.',
+      'Designed scalable microservices used by 1M+ monthly active users.'
+    ],
+    'product': [
+      'Led roadmap for analytics suite; increased retention by 12%.',
+      'Shipped experimentation platform; reduced cycle time by 30%.',
+      'Drove pricing experiments; improved conversion by 8%.'
+    ],
+    'data': [
+      'Built ETL pipelines processing 500M+ rows; improved data reliability.',
+      'Automated KPI dashboards; reduced manual reporting by 90%.',
+      'Designed A/B tests; increased feature adoption by 15%.'
+    ],
+    'design': [
+      'Redesigned onboarding flow; increased activation by 25%.',
+      'Created design system components; reduced UI defects by 40%.',
+      'Conducted usability studies with 30+ users; informed roadmap.'
+    ],
+    'marketing': [
+      'Launched multi-channel campaigns; increased MQLs by 35%.',
+      'Optimized SEO content; improved rankings for 20+ keywords.',
+      'Negotiated partnerships; drove 18% growth in referrals.'
+    ]
+  };
+  byId('suggest-bullets').addEventListener('click', () => {
+    const headline = (byId('headline').value || '').toLowerCase();
+    const matchKey = Object.keys(roleLibraries).find(k => headline.includes(k)) || 'product';
+    const suggestions = roleLibraries[matchKey].map(s => s);
+    const extra = `${actionVerbs[Math.floor(Math.random()*actionVerbs.length)]} ${Math.random()<0.5 ? 'cross-functional' : 'customer'} initiative; delivered measurable outcomes.`;
+    alert(`Suggestions for "${byId('headline').value || 'Role'}":\n\n• ${suggestions.join('\n• ')}\n• ${extra}`);
+  });
+
+  // ---------- Resume score ----------
+  byId('score-resume').addEventListener('click', () => {
+    const jd = byId('job-desc').value.toLowerCase();
+    const resumeText = getResumeText();
+    const jdTokens = Array.from(new Set(tokenize(jd))).filter(t => t.length > 3);
+    const hits = jdTokens.filter(t => resumeText.includes(t)).length;
+    const keywordScore = Math.min(100, Math.round((hits / Math.max(1, jdTokens.length)) * 100));
+    const bullets = state.experience.flatMap(e => e.bullets||[]);
+    const hasMetrics = bullets.filter(b => /\d/.test(b)).length;
+    const actionStart = bullets.filter(b => /^[A-Z][a-z]+/.test(b)).length;
+    const structureScore = 50 + Math.min(50, hasMetrics*5 + actionStart*3);
+    const finalScore = Math.min(100, Math.round((keywordScore*0.6) + (structureScore*0.4)));
+    alert(`Resume score: ${finalScore}/100\n\n• Keyword match: ${keywordScore}\n• Structure & impact: ${structureScore}\n\nTip: Add measurable outcomes and exact keywords from the JD.`);
+  });
+
+  // ---------- LinkedIn paste import (basic) ----------
+  byId('import-linkedin').addEventListener('click', () => {
+    const txt = byId('li-paste').value.trim();
+    if (!txt) { alert('Paste your LinkedIn profile text first.'); return; }
+    // Naive parsing: try to split sections
+    const lines = txt.split('\n').map(s => s.trim()).filter(Boolean);
+    // Attempt to find email/phone/location in lines
+    const emailLine = lines.find(l => l.includes('@')) || '';
+    const phoneLine = lines.find(l => l.match(/\+?\d[\d\s\-]{6,}/)) || '';
+    const locationLine = lines.find(l => l.match(/[A-Za-z]+,\s*[A-Za-z]+/)) || '';
+    byId('email').value = emailLine || byId('email').value;
+    byId('phone').value = phoneLine || byId('phone').value;
+    byId('location').value = locationLine || byId('location').value;
+    // Try to seed experience by detecting patterns like "Company — Role — Dates"
+    const expCandidates = lines.filter(l => /[—\-]/.test(l) && /\d{4}/.test(l));
+    expCandidates.slice(0,3).forEach(c => {
+      const parts = c.split(/—|-/).map(s => s.trim());
+      addExperience({ role: parts[1]||'', org: parts[0]||'', city:'', start: parts[2]||'', end: parts[3]||'', bullets: [] });
+    });
+    bindText('email','pv-email','you@example.com');
+    bindText('phone','pv-phone','+91 00000 00000');
+    bindText('location','pv-location','City, Country');
+    alert('Imported basics from LinkedIn paste (heuristic). Review and refine details.');
+  });
+
+  // ---------- Versioning ----------
+  const saveVersion = () => {
+    const snapshot = JSON.stringify(state);
+    const name = prompt('Name this version (e.g., PM - Fintech)') || ('Version ' + (state.versions.length+1));
+    const entry = { name, data: snapshot, ts: Date.now() };
+    state.versions.push(entry);
+    localStorage.setItem('resume_versions', JSON.stringify(state.versions));
+    alert('Version saved: ' + name);
+  };
+  const loadVersions = () => {
+    const raw = localStorage.getItem('resume_versions');
+    if (raw) state.versions = JSON.parse(raw);
+  };
+  const manageVersions = () => {
+    loadVersions();
+    const list = state.versions.map((v,i) => `${i+1}. ${v.name} (${new Date(v.ts).toLocaleString()})`).join('\n');
+    const pick = prompt('Saved versions:\n\n' + (list || 'No versions saved yet.') + '\n\nEnter number to load:');
+    const idx = (parseInt(pick,10)-1);
+    if (!isNaN(idx) && state.versions[idx]) {
+      const s = JSON.parse(state.versions[idx].data);
+      // restore minimal fields
+      ['profile','experience','education','skills','projects'].forEach(k => state[k] = s[k] || state[k]);
+      // re-render
+      byId('exp-list').innerHTML = ''; byId('edu-list').innerHTML = ''; byId('proj-list').innerHTML = '';
+      state.experience.forEach(e => addExperience(e));
+      state.education.forEach(e => addEducation(e));
+      state.projects.forEach(p => addProject(p));
+      // profile
+      byId('name').value = s.profile.name || ''; byId('headline').value = s.profile.headline || '';
+      byId('email').value = s.profile.email || ''; byId('phone').value = s.profile.phone || '';
+      byId('location').value = s.profile.location || ''; byId('summary').value = s.profile.summary || '';
+      renderSkills();
+      bindText('name','pv-name','Your Name'); bindText('headline','pv-headline','Your Headline');
+      bindText('email','pv-email','you@example.com'); bindText('phone','pv-phone','+91 00000 00000');
+      bindText('location','pv-location','City, Country'); bindSummary();
+      alert('Version loaded: ' + state.versions[idx].name);
+    }
+  };
+  byId('save-version').addEventListener('click', saveVersion);
+  byId('manage-versions').addEventListener('click', manageVersions);
+
+  // ---------- Shareable link (URL state) ----------
+  const serialize = () => {
+    const payload = {
+      profile: state.profile, experience: state.experience, education: state.education,
+      skills: state.skills, projects: state.projects,
+      theme: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),
+      font: [...byId('resume').classList].find(c => c.startsWith('font-')) || 'font-inter',
+      style: byId('template-style').value
+    };
+    return btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+  };
+  const deserialize = (b64) => {
+    try {
+      return JSON.parse(decodeURIComponent(escape(atob(b64))));
+    } catch (e) { return null; }
+  };
+  const applyPayload = (p) => {
+    if (!p) return;
+    // Clear dynamic lists
+    state.experience = []; state.education = []; state.projects = []; state.skills = p.skills || [];
+    byId('exp-list').innerHTML = ''; byId('edu-list').innerHTML = ''; byId('proj-list').innerHTML = '';
+    // Profile
+    ['name','headline','email','phone','location','summary'].forEach(k => { byId(k).value = p.profile[k] || ''; });
+    bindText('name','pv-name','Your Name'); bindText('headline','pv-headline','Your Headline');
+    bindText('email','pv-email','you@example.com'); bindText('phone','pv-phone','+91 00000 00000');
+    bindText('location','pv-location','City, Country'); bindSummary(); renderSkills();
+    // Entries
+    (p.experience||[]).forEach(addExperience);
+    (p.education||[]).forEach(addEducation);
+    (p.projects||[]).forEach(addProject);
+    // Theme/style
+    document.documentElement.style.setProperty('--accent', p.theme || '#2b6cb0');
+    applyFontClass(p.font || 'font-inter');
+    byId('template-style').value = p.style || 'layout-one accent-top';
+    byId('template-style').dispatchEvent(new Event('change'));
+  };
+  const generateShare = () => {
+    const b64 = serialize();
+    const url = location.origin + location.pathname + '#r=' + b64;
+    navigator.clipboard && navigator.clipboard.writeText(url);
+    alert('Shareable link copied to clipboard.');
+  };
+  const readShare = () => {
+    const hash = location.hash || '';
+    const m = hash.match(/#r=(.+)$/);
+    if (m) {
+      const payload = deserialize(m[1]);
+      applyPayload(payload);
+      // simple view tracking
+      const id = m[1].slice(0,12);
+      const v = parseInt(localStorage.getItem('view_'+id)||'0',10) + 1;
+      localStorage.setItem('view_'+id, v);
+    }
+  };
+  window.addEventListener('hashchange', readShare);
+  readShare();
+  byId('share').addEventListener('click', generateShare);
+
+  // ---------- Cover letter builder ----------
+  const buildCover = () => {
+    const tone = byId('cl-tone').value;
+    const to = byId('cl-to').value || 'Hiring Manager';
+    const company = byId('cl-company').value || 'the team';
+    const name = byId('name').value || 'Candidate';
+    const headline = byId('headline').value || 'Professional';
+    const summary = byId('summary').value || '';
+    const jd = byId('job-desc').value || '';
+    const opener = tone === 'warm'
+      ? `I hope you’re doing well. I’m ${name}, a ${headline}, and I’m excited to apply to ${company}.`
+      : tone === 'concise'
+        ? `I’m ${name}, a ${headline}, applying to ${company}.`
+        : `Dear ${to},\n\nI’m ${name}, a ${headline}, and I’m writing to express my interest in ${company}.`;
+    const body = `My background includes:\n• ${summary.split('.').slice(0,2).join('. ').trim()}\n• Role-aligned experience with measurable outcomes.\n• Ability to collaborate across teams and deliver results.\n\nWhat stands out in your JD:\n${jd ? '• ' + (jd.split('\n').filter(Boolean).slice(0,3).join('\n• ')) : '• Culture of impact and customer focus.'}`;
+    const close = tone === 'warm'
+      ? `Thank you for your time. I’d love to discuss how I can contribute.\n\nBest regards,\n${name}`
+      : tone === 'concise'
+        ? `Thank you for your consideration.\n\n${name}`
+        : `Thank you for your consideration.\n\nSincerely,\n${name}`;
+    byId('cover-letter').value = `${opener}\n\n${body}\n\n${close}`;
+  };
+  byId('generate-cover').addEventListener('click', buildCover);
+
+  // ---------- Template gallery (150+) ----------
+  const palettes = ['#2b6cb0','#0ea5e9','#10b981','#ef4444','#f59e0b','#8b5cf6','#14b8a6','#dc2626','#3b82f6','#22c55e'];
+  const fonts = ['font-inter','font-georgia','font-calibri','font-roboto','font-source'];
+  const styles = ['layout-one accent-top','layout-one accent-left','layout-one accent-right','layout-two','accent-band layout-one'];
+  // combinations: 10*5*5 = 250
+  const gallery = byId('gallery');
+  const templates = [];
+  let idCounter = 0;
+  palettes.forEach(color => {
+    fonts.forEach(font => {
+      styles.forEach(style => {
+        templates.push({ id: 't'+(++idCounter), color, font, style, name: `${style.split(' ')[0]} • ${font.replace('font-','')} • ${color}` });
+      });
+    });
+  });
+  templates.slice(0, 180).forEach(t => {
+    const thumb = create('div', { class:'thumb', 'data-id': t.id });
+    const top = create('div', { class:'top', style:`background:${t.color}` });
+    const body = create('div', { class:'body' });
+    body.appendChild(create('p', { html: t.name }));
+    thumb.appendChild(top); thumb.appendChild(body);
+    thumb.addEventListener('click', () => {
+      // apply
+      document.documentElement.style.setProperty('--accent', t.color);
+      applyFontClass(t.font);
+      byId('template-style').value = t.style;
+      byId('template-style').dispatchEvent(new Event('change'));
+      // mark active
+      [...gallery.children].forEach(c => c.classList.remove('active'));
+      thumb.classList.add('active');
+    });
+    gallery.appendChild(thumb);
+  });
+
+  // ---------- Initial rows ----------
+  addExperience();
+  addEducation();
+  addProject();
+})();
+</script>
+</body>
+</html>
